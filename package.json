@@ -1,0 +1,26 @@
+{
+  "name": "textstat",
+  "version": "1.0.0",
+  "description": "Text analysis tool — word count, readability, frequency, and more",
+  "main": "dist/index.js",
+  "bin": {
+    "textstat": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "text",
+    "analysis",
+    "readability",
+    "word-count",
+    "cli"
+  ],
+  "author": "Zakaria Kone",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.19.37",
+    "typescript": "^5.9.3"
+  }
+}

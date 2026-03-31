@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TextStat - Text Analysis</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e4e4e7;
+    --muted: #9ca3af;
+    --accent: #3b82f6;
+    --accent2: #8b5cf6;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .input-section {
+    margin-bottom: 24px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 180px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus {
+    border-color: var(--accent);
+  }
+
+  textarea::placeholder {
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .card-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .card-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 640px) {
+    .two-col { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--accent);
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--muted); }
+  .stat-value { font-weight: 600; }
+
+  .readability-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .badge-easy { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-medium { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .badge-hard { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  .freq-bar-container {
+    margin-bottom: 8px;
+  }
+
+  .freq-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+
+  .freq-word {
+    min-width: 100px;
+    text-align: right;
+    color: var(--muted);
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+
+  .freq-bar-bg {
+    flex: 1;
+    height: 22px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .freq-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    min-width: 2px;
+  }
+
+  .freq-count {
+    min-width: 50px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--muted);
+  }
+
+  footer {
+    text-align: center;
+    padding: 24px 0;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 32px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>TextStat</h1>
+    <p>Paste or type text below for real-time analysis</p>
+  </header>
+
+  <div class="input-section">
+    <textarea id="input" placeholder="Type or paste your text here..."></textarea>
+  </div>
+
+  <div id="results" class="empty-state">Start typing to see analysis...</div>
+</div>
+
+<footer>TextStat &mdash; Zero-dependency text analysis tool</footer>
+
+<script>
+(function() {
+  const input = document.getElementById('input');
+  const results = document.getElementById('results');
+  let debounceTimer;
+
+  input.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(runAnalysis, 200);
+  });
+
+  async function runAnalysis() {
+    const text = input.value;
+    if (!text.trim()) {
+      results.className = 'empty-state';
+      results.innerHTML = 'Start typing to see analysis...';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, topN: 15 }),
+      });
+      const data = await res.json();
+      results.className = '';
+      render(data);
+    } catch (e) {
+      results.innerHTML = '<p style="color:var(--red)">Analysis failed.</p>';
+    }
+  }
+
+  function fmtTime(s) {
+    if (s < 60) return s + 's';
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return r > 0 ? m + 'm ' + r + 's' : m + 'm';
+  }
+
+  function badgeClass(score) {
+    if (score >= 60) return 'badge-easy';
+    if (score >= 40) return 'badge-medium';
+    return 'badge-hard';
+  }
+
+  function render(data) {
+    const { stats, readability, frequency } = data;
+    const maxFreq = frequency.length > 0 ? frequency[0].count : 1;
+
+    let html = '';
+
+    // Top cards
+    html += '<div class="grid">';
+    html += card('Words', stats.words.toLocaleString());
+    html += card('Sentences', stats.sentences.toLocaleString());
+    html += card('Characters', stats.characters.toLocaleString(), stats.charactersNoSpaces.toLocaleString() + ' no spaces');
+    html += card('Paragraphs', stats.paragraphs.toLocaleString());
+    html += card('Reading Time', fmtTime(stats.readingTimeSeconds), '200 wpm');
+    html += card('Speaking Time', fmtTime(stats.speakingTimeSeconds), '130 wpm');
+    html += '</div>';
+
+    // Two columns
+    html += '<div class="two-col">';
+
+    // Vocabulary
+    html += '<div class="card">';
+    html += '<div class="section-title">Vocabulary</div>';
+    html += statRow('Unique words', stats.uniqueWords.toLocaleString());
+    html += statRow('Richness', (stats.vocabularyRichness * 100).toFixed(2) + '%');
+    html += statRow('Avg word length', stats.avgWordLength + ' chars');
+    html += statRow('Avg sentence length', stats.avgSentenceLength + ' words');
+    html += statRow('Longest word', stats.longestWord);
+    html += statRow('Shortest word', stats.shortestWord);
+    html += '</div>';
+
+    // Readability
+    html += '<div class="card">';
+    html += '<div class="section-title">Readability</div>';
+    html += statRow('Flesch Reading Ease', readability.fleschReadingEase + ' <span class="readability-badge ' + badgeClass(readability.fleschReadingEase) + '">' + readability.fleschReadingEaseLabel + '</span>');
+    html += statRow('Flesch-Kincaid Grade', readability.fleschKincaidGrade);
+    html += '</div>';
+
+    html += '</div>';
+
+    // Frequency chart
+    if (frequency.length > 0) {
+      html += '<div class="card">';
+      html += '<div class="section-title">Word Frequency (Top ' + frequency.length + ')</div>';
+      for (const f of frequency) {
+        const pct = (f.count / maxFreq * 100).toFixed(0);
+        html += '<div class="freq-row">';
+        html += '<span class="freq-word">' + esc(f.word) + '</span>';
+        html += '<div class="freq-bar-bg"><div class="freq-bar" style="width:' + pct + '%"></div></div>';
+        html += '<span class="freq-count">' + f.count + ' (' + f.percentage + '%)</span>';
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+
+    results.innerHTML = html;
+  }
+
+  function card(label, value, sub) {
+    return '<div class="card"><div class="card-label">' + label + '</div><div class="card-value">' + value + '</div>' + (sub ? '<div class="card-sub">' + sub + '</div>' : '') + '</div>';
+  }
+
+  function statRow(label, value) {
+    return '<div class="stat-row"><span class="stat-label">' + label + '</span><span class="stat-value">' + value + '</span></div>';
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+})();
+</script>
+</body>
+</html>
